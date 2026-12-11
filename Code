@@ -9,6 +9,16 @@ void printHeader() {
     cout << "------------------------" << endl;
 }
 
+// prints the menu options
+void printMenu() {
+    cout << endl;
+    cout << "1. Enter your marks and know your average" << endl;
+    cout << "2. Check if you passed or failed" << endl;
+    cout << "3. Know your average and grade" << endl;
+    cout << "4. Exit" << endl;
+    cout << "Choose an option: ";
+}
+
 // gives the grade depending on the mark
 char getGrade(double mark) {
     if (mark >= 85)
@@ -24,69 +34,111 @@ char getGrade(double mark) {
 int main() {
     printHeader();
 
-    // student name (first + last)
     string name;
-    do {
-        cout << "Enter your full name (first and last): ";
-        getline(cin, name);
-        if (name.find(' ') == string::npos)
-            cout << "Please enter your first and last name." << endl;
-    } while (name.find(' ') == string::npos);
-
     string subjects[4] = {"Programming", "Computer", "Physics", "Math"};
     int marks[4];
+    int sum = 0;
+    double percentage = 0;
+    bool marksEntered = false;   // to know if the student entered his marks or not
+    int choice;
 
-    // read the marks, each subject is out of 100
-    for (int i = 0; i < 4; i++) {
-        do {
-            cout << "Enter your mark in " << subjects[i] << " (out of 100): ";
-            cin >> marks[i];
+    do {
+        printMenu();
+        cin >> choice;
 
-            if (cin.fail()) {          // if he typed letters instead of a number
-                cin.clear();
-                cin.ignore(1000, '\n');
-                marks[i] = -1;
+        if (cin.fail()) {          // if he typed letters instead of a number
+            cin.clear();
+            cin.ignore(1000, '\n');
+            choice = 0;
+        }
+
+        if (choice == 1) {
+            cin.ignore(1000, '\n');   // remove the enter left from the menu
+
+            // student name (first + last)
+            do {
+                cout << "Enter your full name (first and last): ";
+                getline(cin, name);
+                if (name.find(' ') == string::npos)
+                    cout << "Please enter your first and last name." << endl;
+            } while (name.find(' ') == string::npos);
+
+            // read the marks, each subject is out of 100
+            for (int i = 0; i < 4; i++) {
+                do {
+                    cout << "Enter your mark in " << subjects[i] << " (out of 100): ";
+                    cin >> marks[i];
+
+                    if (cin.fail()) {
+                        cin.clear();
+                        cin.ignore(1000, '\n');
+                        marks[i] = -1;
+                    }
+
+                    if (marks[i] < 0 || marks[i] > 100)
+                        cout << "Wrong mark, try again." << endl;
+
+                } while (marks[i] < 0 || marks[i] > 100);
             }
 
-            if (marks[i] < 0 || marks[i] > 100)
-                cout << "Wrong mark, try again." << endl;
+            // add all the marks using a pointer
+            sum = 0;
+            int* ptr = marks;
+            int count = 0;
+            while (count < 4) {
+                sum += *ptr;
+                ptr++;
+                count++;
+            }
 
-        } while (marks[i] < 0 || marks[i] > 100);
-    }
+            percentage = sum / 4.0;   // total is out of 400
+            marksEntered = true;
 
-    // add all the marks using a pointer
-    int sum = 0;
-    int* ptr = marks;
-    int count = 0;
-    while (count < 4) {
-        sum += *ptr;
-        ptr++;
-        count++;
-    }
+            cout << endl;
+            cout << "Student: " << name << endl;
+            cout << "------------------------" << endl;
 
-    double percentage = sum / 4.0;   // total is out of 400
+            for (int i = 0; i < 4; i++) {
+                cout << subjects[i] << ": " << marks[i] << "/100  Grade: " << getGrade(marks[i]);
+                if (marks[i] >= 60)
+                    cout << "  (Pass)" << endl;
+                else
+                    cout << "  (Fail)" << endl;
+            }
 
-    cout << endl;
-    cout << "Student: " << name << endl;
-    cout << "------------------------" << endl;
+            cout << "------------------------" << endl;
+            cout << "Total: " << sum << "/400" << endl;
+            cout << "Your average: " << percentage << "%" << endl;
+        }
+        else if (choice == 2) {
+            if (!marksEntered) {
+                cout << "Please enter your marks first (option 1)." << endl;
+            }
+            else {
+                cout << "Total: " << sum << "/400" << endl;
+                if (percentage >= 60)
+                    cout << "Result: Pass" << endl;
+                else
+                    cout << "Result: Fail" << endl;
+            }
+        }
+        else if (choice == 3) {
+            if (!marksEntered) {
+                cout << "Please enter your marks first (option 1)." << endl;
+            }
+            else {
+                cout << "Your average: " << percentage << "%" << endl;
+                cout << "Total Grade: " << getGrade(percentage) << endl;
+            }
+        }
+        else if (choice == 4) {
+            cout << "Goodbye!" << endl;
+        }
+        else {
+            cout << "Wrong choice, choose a number from 1 to 4." << endl;
+        }
 
-    for (int i = 0; i < 4; i++) {
-        cout << subjects[i] << ": " << marks[i] << "/100  Grade: " << getGrade(marks[i]);
-        if (marks[i] >= 60)
-            cout << "  (Pass)" << endl;
-        else
-            cout << "  (Fail)" << endl;
-    }
-
-    cout << "------------------------" << endl;
-    cout << "Total: " << sum << "/400" << endl;
-    cout << "Percentage: " << percentage << "%" << endl;
-    cout << "Total Grade: " << getGrade(percentage) << endl;
-
-    if (percentage >= 60)
-        cout << "Result: Pass" << endl;
-    else
-        cout << "Result: Fail" << endl;
+    } while (choice != 4);
 
     return 0;
 }
