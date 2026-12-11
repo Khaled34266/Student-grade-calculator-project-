@@ -1,0 +1,92 @@
+#include <iostream>
+#include <string>
+using namespace std;
+
+// prints the title at the start of the program
+void printHeader() {
+    cout << "Student Grade Calculator" << endl;
+    cout << "Calculate your marks" << endl;
+    cout << "------------------------" << endl;
+}
+
+// gives the grade depending on the mark
+char getGrade(double mark) {
+    if (mark >= 85)
+        return 'A';
+    else if (mark >= 70)
+        return 'B';
+    else if (mark >= 60)
+        return 'C';
+    else
+        return 'F';
+}
+
+int main() {
+    printHeader();
+
+    // student name (first + last)
+    string name;
+    do {
+        cout << "Enter your full name (first and last): ";
+        getline(cin, name);
+        if (name.find(' ') == string::npos)
+            cout << "Please enter your first and last name." << endl;
+    } while (name.find(' ') == string::npos);
+
+    string subjects[4] = {"Programming", "Computer", "Physics", "Math"};
+    int marks[4];
+
+    // read the marks, each subject is out of 100
+    for (int i = 0; i < 4; i++) {
+        do {
+            cout << "Enter your mark in " << subjects[i] << " (out of 100): ";
+            cin >> marks[i];
+
+            if (cin.fail()) {          // if he typed letters instead of a number
+                cin.clear();
+                cin.ignore(1000, '\n');
+                marks[i] = -1;
+            }
+
+            if (marks[i] < 0 || marks[i] > 100)
+                cout << "Wrong mark, try again." << endl;
+
+        } while (marks[i] < 0 || marks[i] > 100);
+    }
+
+    // add all the marks using a pointer
+    int sum = 0;
+    int* ptr = marks;
+    int count = 0;
+    while (count < 4) {
+        sum += *ptr;
+        ptr++;
+        count++;
+    }
+
+    double percentage = sum / 4.0;   // total is out of 400
+
+    cout << endl;
+    cout << "Student: " << name << endl;
+    cout << "------------------------" << endl;
+
+    for (int i = 0; i < 4; i++) {
+        cout << subjects[i] << ": " << marks[i] << "/100  Grade: " << getGrade(marks[i]);
+        if (marks[i] >= 60)
+            cout << "  (Pass)" << endl;
+        else
+            cout << "  (Fail)" << endl;
+    }
+
+    cout << "------------------------" << endl;
+    cout << "Total: " << sum << "/400" << endl;
+    cout << "Percentage: " << percentage << "%" << endl;
+    cout << "Total Grade: " << getGrade(percentage) << endl;
+
+    if (percentage >= 60)
+        cout << "Result: Pass" << endl;
+    else
+        cout << "Result: Fail" << endl;
+
+    return 0;
+}
